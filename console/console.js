@@ -71,6 +71,7 @@
     if (tab === 'deals' && !$('board').hidden) loadDeals();
     if (tab === 'marketing' && !$('board').hidden) loadMarketing();
     if (tab === 'excellence' && !$('board').hidden) void loadExcellence();
+    if (tab === 'money' && !$('board').hidden) void loadMetaAds();
   }
   for (const b of document.querySelectorAll('#tabs [data-show]')) {
     b.addEventListener('click', () => {
@@ -3451,6 +3452,53 @@
     $('aa-disconnect').dataset.sure = '';
     $('aa-disconnect').textContent = 'Disconnect Apple Ads';
     void aaDo({ action: 'apple-ads-disconnect' }, 'Disconnecting…', 'Disconnected.');
+  });
+
+  // ---- Instagram and Facebook ads (179; the words are metaads.js's). Read only: nothing here changes an ad.
+  const MA = window.CigarMetaAds;
+  let metaAds = null;
+
+  function drawMetaAds() {
+    const board = metaAds && metaAds.board;
+    $('ma-standing').textContent = MA.standing(board);
+    $('ma-readonly').textContent = MA.READ_ONLY;
+    $('ma-limits').replaceChildren(...MA.LIMITS.map((t) => h('li', { text: t })));
+    $('ma-tiles').replaceChildren(...(board ? MA.tiles(board).map((t) => tile(t.label, t.value)) : []));
+    const ads = MA.adRows(board);
+    $('ma-ads').replaceChildren(
+      ads.length
+        ? fbTable(MA.AD_HEAD, ads.map((a) => h('tr', {}, h('td', {}, a.name, a.note ? h('div', { class: 'muted small', text: a.note }) : null), ...a.cells.map((c) => h('td', { class: 'num', text: c })))), 1)
+        : h('p', { class: 'muted', text: 'No ad has been read yet.' }),
+    );
+    const days = MA.dayRows(board, 14);
+    $('ma-days').replaceChildren(
+      days.length
+        ? fbTable(MA.DAY_HEAD, days.map((d) => h('tr', {}, h('td', { text: d.day }), ...d.cells.map((c) => h('td', { class: 'num', text: c })))), 1)
+        : h('p', { class: 'muted', text: 'No day has been read yet.' }),
+    );
+  }
+
+  async function loadMetaAds() {
+    try {
+      metaAds = await ask({ action: 'meta-ads', days: 30 });
+      $('ma-note').textContent = '';
+    } catch (e) {
+      metaAds = null;
+      $('ma-note').textContent = e.message;
+    }
+    drawMetaAds();
+  }
+
+  $('ma-sync').addEventListener('click', async () => {
+    $('ma-note').textContent = 'Reading Meta…';
+    try {
+      const out = await ask({ action: 'meta-ads-sync' });
+      metaAds = { board: out.board };
+      $('ma-note').textContent = out.ran && out.ran.why ? String(out.ran.why).slice(0, 200) : 'Read.';
+    } catch (e) {
+      $('ma-note').textContent = e.message;
+    }
+    drawMetaAds();
   });
 
   // ---- Other accounts, watched (154; the words are watch.js's). Read only: nothing here follows, likes or posts.

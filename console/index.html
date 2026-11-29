@@ -383,6 +383,24 @@
       </div>
     </section>
 
+    <!-- Instagram and Facebook ads (179_meta_ads.sql): his boosted posts' spend, read from Meta once an hour with the
+         Instagram connection. Every word and figure is metaads.js's; a figure Meta did not report is a dash. Read only. -->
+    <section class="card wide" aria-labelledby="h-ma" data-tab="money">
+      <div class="card-head">
+        <h3 id="h-ma">Instagram and Facebook ads</h3>
+        <span class="muted small" id="ma-note" role="status"></span>
+        <button type="button" class="ghost small" id="ma-sync">Read now</button>
+      </div>
+      <p id="ma-standing"></p>
+      <div class="tiles ledger" id="ma-tiles"></div>
+      <p class="small ig-sub">Each ad</p>
+      <div id="ma-ads"></div>
+      <p class="small ig-sub">Day by day, beside downloads</p>
+      <div id="ma-days"></div>
+      <p class="muted small" id="ma-readonly"></p>
+      <ul class="muted small" id="ma-limits"></ul>
+    </section>
+
     <section class="row two" data-tab="featured">
       <div class="card">
         <div class="card-head"><h3 id="h-featured">Featured shops</h3><span class="muted small" id="featured-today"></span></div>
@@ -980,6 +998,7 @@
   <script src="instagram.js"></script>
   <script src="facebook.js"></script>
   <script src="appleads.js"></script>
+  <script src="metaads.js"></script>
   <script src="qr.js"></script>
   <script src="payouts.js"></script>
   <script src="console.js"></script>
