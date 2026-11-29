@@ -11,6 +11,11 @@
 //   ("cigar-photos", src/photos/store.web.ts) and answered from there.
 // - Any other address under /app/ (a cigar's page, /app/lot/...) answers with
 //   the app's own page, which reads the address.
+// - The app's page is never kept in the browser's back-forward cache
+//   ("no-store"). Safari keeps a page it has just left alive in memory, and that
+//   copy still holds the collection's file: a member who went out to sign in
+//   with Apple and came back met "The object is in an invalid state" until it
+//   let go (2026-11-28, the first member to sign up on the web from an iPhone).
 
 const BASE = '/app/';
 const PHOTOS = 'cigar-photos';
@@ -24,9 +29,10 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'claim') event.waitUntil(self.clients.claim());
 });
 
-function isolated(res) {
+function isolated(res, page) {
   if (res.status === 0) return res;
   const headers = new Headers(res.headers);
+  if (page) headers.set('Cache-Control', 'no-store');
   headers.set('Cross-Origin-Embedder-Policy', COEP);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Resource-Policy', 'same-origin');
@@ -59,7 +65,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => (res.status === 404 ? fetch(BASE) : res))
-        .then(isolated),
+        .then((res) => isolated(res, true)),
     );
     return;
   }
