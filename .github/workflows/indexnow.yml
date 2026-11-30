@@ -1,0 +1,65 @@
+# Tells Bing (and the other IndexNow search engines) which public pages changed,
+# each time the site is published. The key file at the site's root proves the site is ours.
+# Run it by hand (Actions > IndexNow > Run workflow) to send every page in the sitemap.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml', 'llms.txt', '.github/workflows/indexnow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Send the changed pages to IndexNow
+        env:
+          KEY: 1ab4540b41d64c78800834bc5fe8ca76
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, time, urllib.request
+          site = 'https://cigarlocker.app'
+          sitemap = open('sitemap.xml', encoding='utf8').read()
+          listed = re.findall(r'<loc>([^<]+)</loc>', sitemap)
+          everything = os.environ['EVENT'] != 'push'
+          urls = []
+          if not everything:
+              before = os.environ.get('BEFORE') or ''
+              rng = [before, 'HEAD'] if before and not set(before) <= {'0'} else ['HEAD~1', 'HEAD']
+              try:
+                  changed = subprocess.check_output(['git', 'diff', '--name-only', *rng], text=True).split()
+              except subprocess.CalledProcessError:
+                  changed = []
+              if 'sitemap.xml' in changed or '.github/workflows/indexnow.yml' in changed or not changed:
+                  everything = True
+              for f in changed:
+                  if not f.endswith('.html') or '/' in f and not f.startswith('places/'):
+                      continue
+                  u = site + '/' + ('' if f == 'index.html' else f)
+                  if u in listed:
+                      urls.append(u)
+          if everything:
+              urls = listed
+          urls = sorted(set(urls))
+          if not urls:
+              print('No public page changed.')
+              raise SystemExit(0)
+          body = json.dumps({'host': 'cigarlocker.app', 'key': os.environ['KEY'],
+                             'keyLocation': site + '/' + os.environ['KEY'] + '.txt', 'urlList': urls}).encode()
+          time.sleep(60)  # let GitHub Pages publish the change first
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
+                                       headers={'Content-Type': 'application/json; charset=utf-8'})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print('IndexNow answered', r.status, 'for', len(urls), 'pages:')
+          except urllib.error.HTTPError as e:
+              print('IndexNow answered', e.code, e.read()[:300])
+              raise SystemExit(1 if e.code >= 400 and e.code != 429 else 0)
+          print('\n'.join(urls))
+          PY
