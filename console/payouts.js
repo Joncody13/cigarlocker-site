@@ -26,16 +26,17 @@
 
   const LIMITS = [
     'A download is a new install whose owner said they scanned a code at a shop and typed that shop’s name (no list of shops is ever shown). It is a real phone that opened the app, never a scan or a tap.',
+    'A shop is paid for each account, not each download (since Dec 1, 2026): a signed-in member with a finished profile, counted once. An answer alone needs no account and is never paid.',
     'Someone who skips the question is not counted, so the true number can be a little higher, never lower.',
-    'Each download is paid at the rate in force on its day. Changing a rate never changes what is already owed.',
+    'Each account is paid at the rate in force on the day of its download. Changing a rate never changes what is already owed.',
     'Nobody is named: counts only.',
   ];
-  const MONTH_HEAD = ['Month', 'Downloads', 'Owed', 'Made an account', 'Added a cigar', 'Bought Plus'];
+  const MONTH_HEAD = ['Month', 'Downloads', 'Owed', 'Accounts paid for', 'Added a cigar', 'Bought Plus'];
 
   /** "$2.00 a download, since Nov 24, 2026", or that no rate is set. */
   function rateWords(shop) {
-    if (!shop || !has(shop.rateCents)) return 'No rate set yet: downloads are counted, nothing is owed.';
-    return `${usd(shop.rateCents)} a download, since ${day(shop.rateFrom)}`;
+    if (!shop || !has(shop.rateCents)) return 'No rate set yet: accounts are counted, nothing is owed.';
+    return `${usd(shop.rateCents)} an account, since ${day(shop.rateFrom)}`;
   }
 
   /** Dollars as typed ("2", "$2.50", "2.5") to cents; null when it is not an amount. */
@@ -52,13 +53,15 @@
     const thisMonth = String(today || (board && board.today) || '').slice(0, 7);
     let cents = 0;
     let downloads = 0;
+    let accounts = 0;
     for (const s of shops)
       for (const m of s.byMonth || [])
         if (String(m.month).slice(0, 7) === thisMonth) {
           cents += m.owedCents || 0;
           downloads += m.downloads || 0;
+          accounts += m.accounts || 0;
         }
-    return { cents, downloads };
+    return { cents, downloads, accounts };
   }
 
   function standing(board) {
@@ -66,7 +69,7 @@
     const now = owedNow(board);
     const ever = (board.shops || []).reduce((t, s) => t + (s.downloadsEver || 0), 0);
     if (!ever) return 'No downloads from a shop yet. They show here once a new member answers the shop question in the app.';
-    return `This month: ${n(now.downloads)} ${now.downloads === 1 ? 'download' : 'downloads'} from shops, ${usd(now.cents)} owed. ${n(ever)} in all.`;
+    return `This month: ${n(now.accounts)} ${now.accounts === 1 ? 'account' : 'accounts'} from shops (${n(now.downloads)} ${now.downloads === 1 ? 'download' : 'downloads'}), ${usd(now.cents)} owed. ${n(ever)} ${ever === 1 ? 'download' : 'downloads'} in all.`;
   }
 
   /** One row a shop: name, rate, this month, owed this month, all time, owed all time. */
@@ -87,7 +90,7 @@
       };
     });
   }
-  const SHOP_HEAD = ['Shop', 'Pay a download', 'This month', 'Owed this month', 'All time', 'Owed all time', 'Made an account', 'Bought Plus'];
+  const SHOP_HEAD = ['Shop', 'Pay an account', 'Downloads this month', 'Owed this month', 'Downloads, all time', 'Owed all time', 'Accounts paid for', 'Bought Plus'];
 
   /** "Other shops people named: Holt's (3), Smoke Inn (1)", or nothing when none was typed. */
   function typedWords(board) {

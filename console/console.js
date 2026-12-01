@@ -3276,7 +3276,7 @@
             fbTable(
               PAY.SHOP_HEAD,
               rows.map((r) => {
-                const box = h('input', { type: 'text', inputmode: 'decimal', placeholder: '0.00', 'aria-label': `What you pay ${r.name} a download`, value: r.rateCents == null ? '' : (r.rateCents / 100).toFixed(2), size: '7' });
+                const box = h('input', { type: 'text', inputmode: 'decimal', placeholder: '0.00', 'aria-label': `What you pay ${r.name} an account`, value: r.rateCents == null ? '' : (r.rateCents / 100).toFixed(2), size: '7' });
                 const save = h('button', { type: 'button', class: 'ghost small', text: 'Save' });
                 save.addEventListener('click', () => void setPay(r.place, r.name, box.value, save));
                 return h('tr', {}, h('td', { text: r.name }), h('td', {}, h('div', { class: 'muted small', text: r.rate }), h('div', { class: 'pay-rate' }, box, save)), ...r.cells.map((x) => h('td', { class: 'num', text: x })));
@@ -3303,7 +3303,7 @@
     try {
       const out = await ask({ action: 'shop-rate-set', place, cents, months: Number($('pay-months').value) || 6 });
       payBoard = out.board;
-      $('pay-note').textContent = out.set && out.set.ok ? `${name}: ${PAY.usd(cents)} a download from today.` : 'That rate was not saved.';
+      $('pay-note').textContent = out.set && out.set.ok ? `${name}: ${PAY.usd(cents)} an account from today.` : 'That rate was not saved.';
     } catch (e) {
       $('pay-note').textContent = e.message;
     }
