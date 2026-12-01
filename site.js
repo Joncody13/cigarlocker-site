@@ -26,6 +26,22 @@ const STORES = { ios: 'https://apps.apple.com/us/app/cigar-locker-scanner-tracke
   // ---- The stores ----------------------------------------------------------
   const phone = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : null;
   const anyLive = Boolean(STORES.ios || STORES.android);
+  // A visit that arrived by a tagged link (a shop's printed code, a post) carries that tag on to the App Store as
+  // Apple's own campaign tag, so Apple counts downloads by where they came from (App Store Connect > Analytics;
+  // his "lets do it", 2026-12-01, as a second count beside the shop question in the app). It names the campaign,
+  // never the visitor. Only the App Store link, and only on the page the visitor landed on.
+  const APPLE_PROVIDER = '129681318';
+  const CAMPAIGN_SAME = { cigar_cave_san_diego: 'cigar_cave' };
+  const campaign = (() => {
+    try {
+      const raw = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+      const tag = CAMPAIGN_SAME[raw] || raw;
+      return /^[a-z0-9_]{2,30}$/.test(tag) && tag !== 'site' ? tag : '';
+    } catch {
+      return '';
+    }
+  })();
+  if (campaign && STORES.ios) STORES.ios = `${STORES.ios}?pt=${APPLE_PROVIDER}&ct=${campaign}&mt=8`;
   for (const badge of document.querySelectorAll('[data-store]')) {
     const url = STORES[badge.dataset.store];
     if (!url) continue;
