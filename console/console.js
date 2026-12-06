@@ -129,6 +129,7 @@
   const dayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: ZONE });
   const dayYearFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: ZONE });
   const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: ZONE });
+  const dayTimeFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: ZONE });
   const weekdayFmt = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' });
   /** A calendar day ("2026-10-29") read as that day, wherever this computer is. */
   const calendarDay = (d) => new Date(`${d}T12:00:00Z`);
@@ -326,7 +327,18 @@
     }
   }
 
-  $('refresh').addEventListener('click', () => refresh(true));
+  // The figures are worked out once a day overnight (201); this works them out again now.
+  $('refresh').addEventListener('click', async () => {
+    const b = $('refresh');
+    b.disabled = true;
+    b.textContent = 'Updating…';
+    try {
+      await refresh(true);
+    } finally {
+      b.disabled = false;
+      b.textContent = 'Update now';
+    }
+  });
 
   // ---- the board ----------------------------------------------------------------
 
@@ -341,7 +353,7 @@
   function render(d) {
     today = d.today;
     names = d.names || {};
-    $('updated').textContent = `Updated ${timeFmt.format(new Date(d.at))}`;
+    $('updated').textContent = `Figures as of ${dayTimeFmt.format(new Date(d.at))} · updated once a day overnight`;
     tiles(d.totals, d.plus || {}, d.errors);
     barChart($('chart-active'), d.daily, 'active', (v) => plural(v, 'person', 'people'));
     barChart($('chart-scans'), d.daily, 'scans', (v) => plural(v, 'scan'));
