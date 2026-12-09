@@ -292,6 +292,24 @@
       <div id="shop-own"></div>
     </section>
 
+    <!-- Maps (209_console_maps.sql): members by state and town. Every word is maps.js's; the outline is usmap.js's.
+         Counts only: nobody is named. -->
+    <section class="card wide" aria-labelledby="h-map-members" data-tab="market">
+      <div class="card-head">
+        <h3 id="h-map-members">Where members are</h3>
+        <span class="muted small" id="map-note" role="status"></span>
+        <button type="button" class="ghost small" id="map-refresh">Refresh</button>
+      </div>
+      <p id="map-members-standing"></p>
+      <div class="usmap" id="map-members"></div>
+      <div class="map-key" id="map-members-key"></div>
+      <div class="map-cols">
+        <div><h4>By state</h4><div id="map-states"></div></div>
+        <div><h4>Towns with three or more</h4><div id="map-towns"></div></div>
+      </div>
+      <ul class="muted small" id="map-members-limits"></ul>
+    </section>
+
     <section class="card wide" aria-labelledby="h-states" data-tab="market">
       <div class="card-head"><h3 id="h-states">The market, by state</h3><span class="muted small">Counts only. A state is the smallest place shown here: never a town, a ZIP code or an address.</span></div>
       <div id="by-state"></div>
@@ -657,6 +675,17 @@
       <p class="muted small" id="ig-limits"></p>
     </section>
 
+    <!-- Maps (209_console_maps.sql): Instagram followers by city. Instagram names its top cities and no others. -->
+    <section class="card wide" aria-labelledby="h-map-followers" data-tab="marketing">
+      <div class="card-head"><h3 id="h-map-followers">Where Instagram followers are</h3></div>
+      <p id="map-followers-standing"></p>
+      <div class="usmap" id="map-followers"></div>
+      <div class="map-cols">
+        <div><h4>The cities Instagram names</h4><div id="map-cities"></div></div>
+        <div><ul class="muted small" id="map-followers-limits"></ul></div>
+      </div>
+    </section>
+
     <!-- The Facebook Page (156_facebook_page.sql): read with the Instagram sign-in, once an hour. Every word and
          figure is facebook.js's; a figure Facebook did not report is a dash. Read only. -->
     <section class="card wide" aria-labelledby="h-fb" data-tab="marketing">
@@ -1003,6 +1032,8 @@
   <script src="metaads.js"></script>
   <script src="qr.js"></script>
   <script src="payouts.js"></script>
+  <script src="usmap.js"></script>
+  <script src="maps.js"></script>
   <script src="console.js"></script>
 </body>
 </html>

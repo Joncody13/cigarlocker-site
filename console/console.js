@@ -373,6 +373,7 @@
     void loadSuggestions();
     void loadOwnerAlerts();
     void loadShops();
+    void loadMaps();
     void loadExcellence();
   }
 
@@ -3367,6 +3368,79 @@
   }
   $('qr-days').addEventListener('change', () => void loadQr());
   $('qr-refresh').addEventListener('click', () => void loadQr());
+
+  // ---- Maps (209; the words are maps.js's, the outline usmap.js's). Read only: counts by state, town and city.
+  const MAP = window.CigarMap;
+  const MP = window.CigarMaps;
+  let mapsAnswer = null;
+
+  /** One map of the country: states shaded by `shades` ({AB: 0..5}), then `dots` ({lon, lat, n, title}). */
+  function usMap(label, shades, dots, top, most) {
+    const svg = s('svg', { viewBox: `0 0 ${MAP.W} ${MAP.H}`, class: 'usmap-svg', role: 'img', 'aria-label': label });
+    for (const st of MAP.states) {
+      const p = s('path', { d: st.d, class: `shade${shades ? shades[st.ab] || 0 : 0}` });
+      const t = s('title');
+      t.textContent = shades ? `${st.name}: ${MP.n(shades.counts[st.ab] || 0)}` : st.name;
+      p.append(t);
+      svg.append(p);
+    }
+    svg.append(s('path', { d: MAP.borders, class: 'usmap-borders' }));
+    for (const d of dots) {
+      const at = MAP.project(Number(d.lon), Number(d.lat));
+      if (!at) continue;
+      const c = s('circle', { cx: at[0].toFixed(1), cy: at[1].toFixed(1), r: MAP.radius(d.n, top, most).toFixed(1), class: 'usmap-dot' });
+      const t = s('title');
+      t.textContent = d.title;
+      c.append(t);
+      svg.append(c);
+    }
+    return svg;
+  }
+
+  function drawMaps() {
+    const m = mapsAnswer && mapsAnswer.members;
+    const f = mapsAnswer && mapsAnswer.followers;
+    $('map-members-standing').textContent = MP.memberStanding(m);
+    $('map-followers-standing').textContent = MP.followerStanding(f);
+    $('map-members-limits').replaceChildren(...MP.MEMBER_LIMITS.map((t) => h('li', { text: t })));
+    $('map-followers-limits').replaceChildren(...MP.FOLLOWER_LIMITS.map((t) => h('li', { text: t })));
+    const by = MP.byState(m);
+    const shades = { counts: by.counts };
+    for (const [ab, k] of Object.entries(by.counts)) shades[ab] = MAP.shade(k, by.top);
+    const towns = ((m && m.towns) || []).filter((t) => t.lat != null).slice().sort((a, b) => b.n - a.n);
+    const townTop = towns.reduce((x, t) => Math.max(x, t.n), 0);
+    $('map-members').replaceChildren(
+      usMap('Members by state and town', shades, towns.map((t) => ({ lon: t.lon, lat: t.lat, n: t.n, title: `${t.place}, ${t.state}: ${MP.n(t.n)}` })), townTop, 12),
+    );
+    $('map-members-key').replaceChildren(
+      h('span', { class: 'muted small', text: 'Members in the state:' }),
+      ...[0, 1, 2, 3, 4, 5].map((k) => h('span', { class: 'map-key-step' }, h('i', { class: `shade${k}` }), h('span', { class: 'muted small', text: MP.SHADE_WORDS[k] }))),
+      h('span', { class: 'map-key-step' }, h('i', { class: 'map-key-dot' }), h('span', { class: 'muted small', text: 'a town; bigger means more' })),
+    );
+    const states = MP.stateRows(m);
+    const townRows = MP.townRows(m, 3);
+    $('map-states').replaceChildren(states.length ? fbTable(MP.STATE_HEAD, states.map((r) => h('tr', {}, h('td', { text: r.name }), ...r.cells.map((x) => h('td', { class: 'num', text: x })))), 1) : h('p', { class: 'muted', text: 'None yet.' }));
+    $('map-towns').replaceChildren(townRows.length ? fbTable(MP.TOWN_HEAD, townRows.map((r) => h('tr', {}, h('td', { text: r.name }), ...r.cells.map((x) => h('td', { class: 'num', text: x })))), 1) : h('p', { class: 'muted', text: 'None yet.' }));
+    const cities = ((f && f.cities) || []).filter((c) => c.lat != null);
+    const cityTop = cities.reduce((x, c) => Math.max(x, c.n), 0);
+    $('map-followers').replaceChildren(
+      usMap('Instagram followers by city', null, cities.map((c) => ({ lon: c.lon, lat: c.lat, n: c.n, title: `${c.city}, ${c.state}: ${MP.n(c.n)}` })), cityTop, 34),
+    );
+    const cityRows = MP.cityRows(f);
+    $('map-cities').replaceChildren(cityRows.length ? fbTable(MP.CITY_HEAD, cityRows.map((r) => h('tr', {}, h('td', { text: r.name }), ...r.cells.map((x) => h('td', { class: 'num', text: x })))), 1) : h('p', { class: 'muted', text: 'None yet.' }));
+  }
+
+  async function loadMaps() {
+    try {
+      mapsAnswer = (await ask({ action: 'maps' })).maps;
+      $('map-note').textContent = '';
+    } catch (e) {
+      mapsAnswer = null;
+      $('map-note').textContent = e.message;
+    }
+    drawMaps();
+  }
+  $('map-refresh').addEventListener('click', () => void loadMaps());
 
   // ---- Apple Ads (157; the words are appleads.js's). Read only: nothing here changes a bid, a budget or a campaign.
   const AA = window.CigarAppleAds;

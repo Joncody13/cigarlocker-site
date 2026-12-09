@@ -774,3 +774,25 @@ ul.notices li.part { padding: 0; }
 .ask-a ul { margin: 0 0 8px; padding-left: 20px; }
 .ask-old { max-width: 760px; border-top: 1px solid var(--line); padding: 8px 0; }
 .ask-old summary { cursor: pointer; }
+
+/* ---- Maps (209): the country shaded by state, with a dot a town or city. ---- */
+.usmap { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin: 10px 0; }
+.usmap-svg { display: block; width: 100%; height: auto; max-height: 640px; }
+.usmap-borders { fill: none; stroke: var(--surface-2); stroke-width: 1; }
+.usmap-dot { fill: var(--coral); fill-opacity: 0.72; stroke: var(--surface); stroke-width: 0.6; }
+:root { --shade0: #e6dcc6; --shade1: #cfe0d8; --shade2: #9fc7ba; --shade3: #62a596; --shade4: #2f7f72; --shade5: #0f4f48; }
+:root[data-look='dark'] { --shade0: #0d3531; --shade1: #1f5750; --shade2: #2f7a6f; --shade3: #4fa192; --shade4: #86c8b8; --shade5: #d3f0e6; }
+.shade0 { fill: var(--shade0); background: var(--shade0); }
+.shade1 { fill: var(--shade1); background: var(--shade1); }
+.shade2 { fill: var(--shade2); background: var(--shade2); }
+.shade3 { fill: var(--shade3); background: var(--shade3); }
+.shade4 { fill: var(--shade4); background: var(--shade4); }
+.shade5 { fill: var(--shade5); background: var(--shade5); }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.map-key-step { display: inline-flex; align-items: center; gap: 5px; }
+.map-key-step i { display: block; width: 18px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.map-key-step i.map-key-dot { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--coral); }
+.map-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.map-cols > div { min-width: 0; max-height: 420px; overflow: auto; }
+.map-cols h4 { margin: 0 0 6px; }
+@media (max-width: 760px) { .map-cols { grid-template-columns: 1fr; } }
