@@ -26,6 +26,18 @@
     root.textContent = 'Cigar Locker on the web needs an up-to-date Safari, Chrome, Edge or Firefox. In a private window, open it in a regular one.';
   }
 
+  // The browser database lists its files by walking the folder the browser gives it. Safari before 16.4 (an iPhone on
+  // iOS 15, 2026-12-17) has the folder and cannot walk it, so the collection could never open: say so plainly instead.
+  function canKeep() {
+    try {
+      var d = window.FileSystemDirectoryHandle;
+      return typeof d === 'function' && typeof Symbol === 'function' && !!Symbol.asyncIterator && typeof d.prototype[Symbol.asyncIterator] === 'function';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (!canKeep()) return fail();
   if (window.crossOriginIsolated) return run();
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return fail();
   var tried = false;
