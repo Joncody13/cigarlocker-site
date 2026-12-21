@@ -13,7 +13,7 @@
 ## What it does
 
 - Identify a cigar from a photo of its band or box
-- Measure a cigar beside a dollar bill or a card, and confirm its size
+- Measure a cigar beside a business card, and confirm its size
 - Scan a shelf, a box or a row of cigars at once
 - Keep several humidors and move cigars between them
 - Record each purchase: how many, the date, the price and the shop
