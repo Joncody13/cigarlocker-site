@@ -66,6 +66,52 @@
     }
   }
 
+  // Google (2026-12-23): a member who signs in with Google on an Android
+  // phone had no way in at a desk. The same server route the phones use
+  // (functions/v1/signin/start) sends the browser to Google; its answer comes
+  // back to signin/app.html, which finds the note left here and hands the
+  // token to the web app. Works whether or not Apple's script loaded.
+  const google = document.getElementById('google-button');
+  function startGoogle() {
+    note.textContent = '';
+    if (!window.crypto || !crypto.subtle) {
+      note.textContent = 'This browser cannot sign in here. Open Cigar Locker in Safari or Chrome.';
+      tell('web.page.google', 'no-crypto');
+      return;
+    }
+    google.disabled = true;
+    const rand = () => hex(crypto.getRandomValues(new Uint8Array(24)));
+    const gNonce = rand();
+    const gState = rand();
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(gNonce)).then(
+      (digest) => {
+        try {
+          sessionStorage.setItem('cigar.google', JSON.stringify({ state: gState, nonce: gNonce, back, at: Date.now() }));
+        } catch (e) {
+          google.disabled = false;
+          note.textContent = 'This browser keeps nothing for websites (a private window?). Open Cigar Locker in a regular window.';
+          tell('web.page.google', 'no-storage');
+          return;
+        }
+        const q = new URLSearchParams({ provider: 'google', state: gState, nonce: hex(new Uint8Array(digest)) });
+        location.assign(`${SUPABASE_URL}/functions/v1/signin/start?${q}`);
+      },
+      () => {
+        google.disabled = false;
+        note.textContent = 'This browser cannot sign in here. Open Cigar Locker in Safari or Chrome.';
+        tell('web.page.google', 'no-digest');
+      },
+    );
+  }
+  if (google) {
+    google.addEventListener('click', startGoogle);
+    google.disabled = false;
+    // A page brought back from the browser's history shows the button ready again.
+    window.addEventListener('pageshow', () => {
+      google.disabled = false;
+    });
+  }
+
   if (!window.AppleID || !window.crypto || !crypto.subtle) {
     note.textContent = "Apple's sign-in did not load. Check the connection, then reload this page.";
     tell('web.page.load', !window.AppleID ? 'apple-script-missing' : 'no-crypto');

@@ -2502,6 +2502,15 @@ tr:last-child td {
   cursor: pointer;
 }
 .apple-button:disabled { opacity: 0.5; cursor: default; }
+/* Continue with Google, as Google draws it on a dark page. */
+.google-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: 280px; max-width: 100%; height: 50px; margin: 0 0 6px;
+  border: 1px solid #8e918f; border-radius: 999px; background: #131314; color: #e3e3e3;
+  font: 500 17px/1 Roboto, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+.google-button:disabled { opacity: 0.5; cursor: default; }
 
 /* ---------- Feature pages, guides, About and Press (2026-11-15; made by scripts/site-pages.cjs) ---------- */
 
